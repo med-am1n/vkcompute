@@ -1,5 +1,6 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
+#include <cassert>
 #include <cstddef>
 #include <vector>
 
@@ -56,11 +57,12 @@ int main() {
     
     uint32_t physicalDeviceCount;
     vkEnumeratePhysicalDevices(vulkanInstance, &physicalDeviceCount, NULL);
-    std::vector<VkPhysicalDevice> physicalDevices (physicalDeviceCount);
-    vkEnumeratePhysicalDevices(vulkanInstance, &physicalDeviceCount, &physicalDevices[0]);
+    assert(physicalDeviceCount == 1);
+    VkPhysicalDevice physicalDevice;
+    vkEnumeratePhysicalDevices(vulkanInstance, &physicalDeviceCount, &physicalDevice);
     
     VkPhysicalDeviceProperties deviceProperties {};
-    vkGetPhysicalDeviceProperties(physicalDevices[0], &deviceProperties);
+    vkGetPhysicalDeviceProperties(physicalDevice, &deviceProperties);
     printf("device name : %s\n", deviceProperties.deviceName);
 
     return 0;
