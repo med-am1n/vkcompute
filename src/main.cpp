@@ -1,6 +1,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
 #include <cstddef>
+#include <vector>
 
 #define VOLK_IMPLEMENTATION
 #include <Volk/volk.h>
@@ -13,6 +14,47 @@
 int main() {
 
     printf("hello, world!\n");
+
+
+    if(volkInitialize()!= VK_SUCCESS){
+      printf("volk initialization failed: system or gpu don't support vulkan\n");
+      return EXIT_FAILURE;
+    }
+
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+      std::printf("SDL initialization failed: %s\n", SDL_GetError());
+      return EXIT_FAILURE;
+    }
+
+    VkApplicationInfo appInfo{
+      .sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
+      .pApplicationName = "vkcompute",
+      .apiVersion = VK_API_VERSION_1_4,
+    };
+     
+    uint32_t instExtCount;
+    const char *const *extensions = SDL_Vulkan_GetInstanceExtensions(&instExtCount);
+    
+    std::vector<const char *> requestedLayers{"VK_LAYER_KHRONOS_validation"};
+    VkInstanceCreateInfo instanceInfo{
+      .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
+      .pApplicationInfo = &appInfo,
+      .enabledLayerCount = static_cast<uint32_t>(requestedLayers.size()),
+      .ppEnabledLayerNames = requestedLayers.data(),
+      .enabledExtensionCount = instExtCount,
+      .ppEnabledExtensionNames = extensions,
+    };
+
+    VkInstance vulkanInstance = VK_NULL_HANDLE;
+    if(vkCreateInstance(&instanceInfo, NULL, &vulkanInstance)!= VK_SUCCESS){
+      printf("Instance creation failed!\n");
+      return EXIT_FAILURE;
+    }
+    
+    volkLoadInstance(vulkanInstance); 
+
+    printf("Vulkan instance created succefully\n");
+    
     return 0;
 }
 
