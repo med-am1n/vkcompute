@@ -52,9 +52,17 @@ int main() {
     }
     
     volkLoadInstance(vulkanInstance); 
-
     printf("Vulkan instance created succefully\n");
     
+    uint32_t physicalDeviceCount;
+    vkEnumeratePhysicalDevices(vulkanInstance, &physicalDeviceCount, NULL);
+    std::vector<VkPhysicalDevice> physicalDevices (physicalDeviceCount);
+    vkEnumeratePhysicalDevices(vulkanInstance, &physicalDeviceCount, &physicalDevices[0]);
+    
+    VkPhysicalDeviceProperties deviceProperties {};
+    vkGetPhysicalDeviceProperties(physicalDevices[0], &deviceProperties);
+    printf("device name : %s\n", deviceProperties.deviceName);
+
     return 0;
 }
 
