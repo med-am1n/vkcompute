@@ -64,6 +64,23 @@ int main() {
     VkPhysicalDeviceProperties deviceProperties {};
     vkGetPhysicalDeviceProperties(physicalDevice, &deviceProperties);
     printf("device name : %s\n", deviceProperties.deviceName);
+    
+    uint32_t queueFamilyCount = 0;
+    vkGetPhysicalDeviceQueueFamilyProperties(physicalDevice, &queueFamilyCount, NULL);
+    std::vector<VkQueueFamilyProperties> queueFamilies (queueFamilyCount); 
+    vkGetPhysicalDeviceQueueFamilyProperties(physicalDevice, &queueFamilyCount, &queueFamilies[0]);
+
+    unsigned int i=0;
+    uint32_t computeQueueFamilyIndex;
+    for(const auto  &queueFamily :queueFamilies)
+    {
+      if(queueFamily.queueFlags & VK_QUEUE_COMPUTE_BIT){
+        computeQueueFamilyIndex = i;
+       break; 
+      }
+      i++;
+    }
+    printf("computeQueueFamilyIndex: %u, queue count: %u\n", computeQueueFamilyIndex, queueFamilies[computeQueueFamilyIndex].queueCount);
 
     return 0;
 }
