@@ -105,6 +105,10 @@ int main() {
    return EXIT_FAILURE;
   }
 
+  VkQueue computeQueue = VK_NULL_HANDLE;
+  vkGetDeviceQueue(device, computeQueueFamilyIndex, 0, &computeQueue);
+  printf("compute_queue = %p\n", computeQueue); 
+
   return 0;
 }
 
