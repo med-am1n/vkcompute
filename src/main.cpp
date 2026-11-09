@@ -82,6 +82,30 @@ int main() {
     }
     printf("computeQueueFamilyIndex: %u, queue count: %u\n", computeQueueFamilyIndex, queueFamilies[computeQueueFamilyIndex].queueCount);
 
-    return 0;
+    float queuePriority = 1.0f;
+    VkDeviceQueueCreateInfo queueCreateInfo{
+      .sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
+      .queueFamilyIndex = computeQueueFamilyIndex,
+      .queueCount = 1,
+      .pQueuePriorities = &queuePriority,   
+    };
+  
+  VkPhysicalDeviceFeatures features {};
+
+  VkDeviceCreateInfo deviceInfo {};
+    deviceInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+    deviceInfo.queueCreateInfoCount = 1;
+    deviceInfo.pQueueCreateInfos = &queueCreateInfo;
+    deviceInfo.pEnabledFeatures = &features;
+  
+  VkDevice device = VK_NULL_HANDLE;
+  
+  if( vkCreateDevice(physicalDevice, &deviceInfo, NULL, &device ) != VK_SUCCESS ){
+   printf("device creation failed"); 
+   return EXIT_FAILURE;
+  }
+
+  return 0;
 }
+
 
