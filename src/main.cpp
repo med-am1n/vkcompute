@@ -4,13 +4,15 @@
 #include <cstddef>
 #include <vector>
 
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+
 #define VOLK_IMPLEMENTATION
 #include <Volk/volk.h>
 
-#define VMA_IMPLEMENTATION
-#include <vma/vk_mem_alloc.h>
-
-#include <cstdlib>
+#define WIDTH 800
+#define HEIGHT 600
 
 int main() {
 
@@ -108,6 +110,18 @@ int main() {
   VkQueue computeQueue = VK_NULL_HANDLE;
   vkGetDeviceQueue(device, computeQueueFamilyIndex, 0, &computeQueue);
   printf("compute_queue = %p\n", computeQueue); 
+
+  VkBuffer buffer; 
+  VkBufferCreateInfo bufferCreateInfo = {};
+  bufferCreateInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+  bufferCreateInfo.size= sizeof(glm::vec4) * WIDTH * HEIGHT;
+  bufferCreateInfo.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
+  bufferCreateInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE; // exclusive to a single familly queue
+  
+  if(vkCreateBuffer(device, &bufferCreateInfo, NULL, &buffer) != VK_SUCCESS){
+      printf("buffer creation failed");
+      return EXIT_FAILURE;
+  }
 
   return 0;
 }
