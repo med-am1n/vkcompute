@@ -2,6 +2,7 @@
 #include <SDL3/SDL_vulkan.h>
 #include <cassert>
 #include <cstddef>
+#include <cstdlib>
 #include <vector>
 
 #include <glm/glm.hpp>
@@ -119,10 +120,40 @@ int main() {
   bufferCreateInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE; // exclusive to a single familly queue
   
   if(vkCreateBuffer(device, &bufferCreateInfo, NULL, &buffer) != VK_SUCCESS){
-      printf("buffer creation failed");
+      printf("buffer creation failed\n");
       return EXIT_FAILURE;
   }
 
+  VkMemoryRequirements memoryRequirements = {0};
+  vkGetBufferMemoryRequirements(device, buffer, &memoryRequirements);
+  
+  VkMemoryAllocateInfo allocateInfo = {};
+  allocateInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+  allocateInfo.allocationSize = memoryRequirements.size;
+
+  VkPhysicalDeviceMemoryProperties memoryProps = {0};
+  vkGetPhysicalDeviceMemoryProperties(physicalDevice, &memoryProps);
+  
+  for(uint32_t i = 0; i< memoryProps.memoryTypeCount; i++ ){
+    if(!(memoryRequirements.memoryTypeBits & (1<<i))) continue;
+    
+    uint32_t propertyFlags = memoryProps.memoryTypes[i].propertyFlags; 
+    if(!(propertyFlags & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) continue;
+    if(!(propertyFlags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT)) continue;
+      allocateInfo.memoryTypeIndex = i;
+      break;
+  }
+  
+  VkDeviceMemory memory = {};
+  if(vkAllocateMemory(device, &allocateInfo ,NULL, &memory)!= VK_SUCCESS){
+    printf("buffer memory allocation failed\n");
+    return EXIT_FAILURE;
+  }
+
+  if(vkBindBufferMemory(device, buffer, memory, 0) != VK_SUCCESS){
+    printf("buffer memory binding failed\n");
+    return EXIT_FAILURE;
+  }
   return 0;
 }
 
