@@ -175,6 +175,38 @@ int main() {
    return EXIT_FAILURE;
   }
 
+  VkDescriptorPool descriptorPool;
+
+  VkDescriptorPoolSize descriptorPoolSize {
+    .type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+    .descriptorCount = 1
+  };
+  
+  VkDescriptorPoolCreateInfo descriptorPoolCreateInfo{
+    .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
+    .maxSets = 1,
+    .poolSizeCount = 1,
+    .pPoolSizes = &descriptorPoolSize
+  };
+
+  if (vkCreateDescriptorPool (device, &descriptorPoolCreateInfo, NULL, &descriptorPool) != VK_SUCCESS){
+    printf("Descriptor Pool Creation Failed\n");
+    return EXIT_FAILURE;
+  }
+
+  VkDescriptorSetAllocateInfo descriptorSetAllocateInfo{
+    .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
+    .descriptorPool = descriptorPool,
+    .descriptorSetCount = 1,
+    .pSetLayouts = &descriptorSetLayout,
+  };
+  
+  VkDescriptorSet descriptorSet;
+  if (vkAllocateDescriptorSets(device, &descriptorSetAllocateInfo, &descriptorSet) != VK_SUCCESS ){
+    printf("Descriptor Set Allocation Failed\n");
+    return EXIT_FAILURE;
+  }
+
   return 0;
 }
 
