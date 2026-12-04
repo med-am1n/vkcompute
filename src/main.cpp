@@ -154,6 +154,27 @@ int main() {
     printf("buffer memory binding failed\n");
     return EXIT_FAILURE;
   }
+  
+  VkDescriptorSetLayout descriptorSetLayout;
+  
+  VkDescriptorSetLayoutBinding descriptorSetLayoutBinding = {
+    .binding = 0,
+    .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+    .descriptorCount = 1,
+    .stageFlags= VK_SHADER_STAGE_COMPUTE_BIT 
+  };
+
+  VkDescriptorSetLayoutCreateInfo descriptorSetLayoutCreateInfo = {
+    .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO, 
+    .bindingCount = 1,
+    .pBindings = &descriptorSetLayoutBinding,
+  };
+
+  if(vkCreateDescriptorSetLayout(device, &descriptorSetLayoutCreateInfo, NULL, &descriptorSetLayout) != VK_SUCCESS){
+   printf("Descriptor set layout creation failed\n"); 
+   return EXIT_FAILURE;
+  }
+
   return 0;
 }
 
