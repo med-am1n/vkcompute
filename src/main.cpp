@@ -2,6 +2,7 @@
 #include <SDL3/SDL_vulkan.h>
 #include <cassert>
 #include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <vector>
 
@@ -112,10 +113,11 @@ int main() {
   vkGetDeviceQueue(device, computeQueueFamilyIndex, 0, &computeQueue);
   printf("compute_queue = %p\n", computeQueue); 
 
-  VkBuffer buffer; 
+  VkBuffer buffer;
+  uint32_t bufferSize = sizeof(glm::vec4) * WIDTH * HEIGHT;
   VkBufferCreateInfo bufferCreateInfo = {};
   bufferCreateInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-  bufferCreateInfo.size= sizeof(glm::vec4) * WIDTH * HEIGHT;
+  bufferCreateInfo.size= bufferSize;
   bufferCreateInfo.usage = VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
   bufferCreateInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE; // exclusive to a single familly queue
   
@@ -210,7 +212,7 @@ int main() {
   VkDescriptorBufferInfo descriptorBufferInfo {
     .buffer = buffer,
     .offset = 0,
-    .range = sizeof(glm::vec4) * WIDTH * HEIGHT
+    .range = bufferSize
   };
 
   VkWriteDescriptorSet writeDescriptorSet {
