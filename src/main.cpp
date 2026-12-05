@@ -231,15 +231,22 @@ int main() {
  
   VkShaderModule shaderModule;
   
-  uint32_t fileLength;
-  uint32_t* code;
-  std::ifstream file("shaders/comp.spv", std::ios::binary);
-  file.read(reinterpret_cast<char*>(&code), sizeof(code)); 
+  std::ifstream file("build/main.spv", std::ios::binary |  std::ios::ate);
+  if (!file) return EXIT_FAILURE;
+  
+  uint32_t fileLength = file.tellg();
+  file.seekg(0);
+  
+ // printf("fileLenght :  %d \n", fileLength);
+
+  std::vector<uint32_t> code(fileLength / sizeof(uint32_t));
+
+  file.read(reinterpret_cast<char*>(code.data()), fileLength); 
 
   VkShaderModuleCreateInfo shaderModuelCreateInfo {
     .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
     .codeSize = fileLength,
-    .pCode = code
+    .pCode = code.data()
   };
   
   if(vkCreateShaderModule(device, &shaderModuelCreateInfo, NULL, &shaderModule) != VK_SUCCESS){

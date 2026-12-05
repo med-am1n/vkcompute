@@ -3,10 +3,12 @@
 build:
 	cmake -B build
 	cmake --build build
+	glslc src/shader.comp -o build/main.spv
 
 run:
 	cmake -B build
 	cmake --build build
+	glslc src/shader.comp -o build/main.spv
 	./build/app
 
 debug:
