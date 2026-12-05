@@ -6,6 +6,9 @@
 #include <cstdlib>
 #include <vector>
 
+#include <cstdint>
+#include <fstream>
+
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -225,7 +228,24 @@ int main() {
   };
   
   vkUpdateDescriptorSets (device, 1, &writeDescriptorSet, 0, NULL);
+ 
+  VkShaderModule shaderModule;
   
+  uint32_t fileLength;
+  uint32_t* code;
+  std::ifstream file("shaders/comp.spv", std::ios::binary);
+  file.read(reinterpret_cast<char*>(&code), sizeof(code)); 
+
+  VkShaderModuleCreateInfo shaderModuelCreateInfo {
+    .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
+    .codeSize = fileLength,
+    .pCode = code
+  };
+  
+  if(vkCreateShaderModule(device, &shaderModuelCreateInfo, NULL, &shaderModule) != VK_SUCCESS){
+   printf("Sahder Module Creation Failed\n"); 
+   return EXIT_FAILURE;
+  }
   return 0;
 }
 
