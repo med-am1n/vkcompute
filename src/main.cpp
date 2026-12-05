@@ -207,6 +207,23 @@ int main() {
     return EXIT_FAILURE;
   }
 
+  VkDescriptorBufferInfo descriptorBufferInfo {
+    .buffer = buffer,
+    .offset = 0,
+    .range = sizeof(glm::vec4) * WIDTH * HEIGHT
+  };
+
+  VkWriteDescriptorSet writeDescriptorSet {
+    .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+    .dstSet = descriptorSet,
+    .dstBinding = 0,
+    .descriptorCount = 1,
+    .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,
+    .pBufferInfo = &descriptorBufferInfo
+  };
+  
+  vkUpdateDescriptorSets (device, 1, &writeDescriptorSet, 0, NULL);
+  
   return 0;
 }
 
