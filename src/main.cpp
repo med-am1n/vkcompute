@@ -253,6 +253,36 @@ int main() {
    printf("Sahder Module Creation Failed\n"); 
    return EXIT_FAILURE;
   }
+
+  // command buffer
+  VkCommandPool commandPool = VK_NULL_HANDLE;
+  VkCommandBuffer commandBuffer;
+  
+  {
+
+    VkCommandPoolCreateInfo commandPoolCreatInfo {
+      .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
+      .flags = 0, 
+      .queueFamilyIndex = computeQueueFamilyIndex,
+    };
+
+    if(vkCreateCommandPool(device, &commandPoolCreatInfo, NULL, &commandPool) != VK_SUCCESS){
+      printf("Command pool Creation Failed \n");
+      return EXIT_FAILURE;
+    }
+      
+      VkCommandBufferAllocateInfo commandBufferAllocateInfo = {};
+      commandBufferAllocateInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+      commandBufferAllocateInfo.commandPool = commandPool;  
+      commandBufferAllocateInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+      commandBufferAllocateInfo.commandBufferCount = 1;  
+
+      if(vkAllocateCommandBuffers(device, &commandBufferAllocateInfo, &commandBuffer) != VK_SUCCESS){
+        printf("Command Buffer Allocation Failed\n");
+        return EXIT_FAILURE;
+      } 
+  }
+
   return 0;
 }
 
