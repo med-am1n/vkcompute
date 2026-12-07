@@ -281,6 +281,15 @@ int main() {
         printf("Command Buffer Allocation Failed\n");
         return EXIT_FAILURE;
       } 
+      
+      VkCommandBufferBeginInfo beginInfo = {};
+      beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+      beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT; // only submitted and used once in this app.
+     if(vkBeginCommandBuffer(commandBuffer, &beginInfo) != VK_SUCCESS){
+        printf("Command cuffer Recording failed\n");
+        return EXIT_FAILURE;
+     }
+
   }
 
   return 0;
