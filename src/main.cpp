@@ -134,23 +134,28 @@ int main() {
 
   VkMemoryRequirements memoryRequirements = {0};
   vkGetBufferMemoryRequirements(device, buffer, &memoryRequirements);
-  
-  VkMemoryAllocateInfo allocateInfo = {};
-  allocateInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-  allocateInfo.allocationSize = memoryRequirements.size;
 
   VkPhysicalDeviceMemoryProperties memoryProps = {0};
   vkGetPhysicalDeviceMemoryProperties(physicalDevice, &memoryProps);
-  
+ 
+  uint32_t memoryTypeIndex;
+
   for(uint32_t i = 0; i< memoryProps.memoryTypeCount; i++ ){
     if(!(memoryRequirements.memoryTypeBits & (1<<i))) continue;
     
     uint32_t propertyFlags = memoryProps.memoryTypes[i].propertyFlags; 
     if(!(propertyFlags & VK_MEMORY_PROPERTY_HOST_COHERENT_BIT)) continue;
     if(!(propertyFlags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT)) continue;
-      allocateInfo.memoryTypeIndex = i;
+      memoryTypeIndex = i;
       break;
   }
+
+  VkMemoryAllocateInfo allocateInfo = {
+    .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
+    .allocationSize = memoryRequirements.size,
+    .memoryTypeIndex = memoryTypeIndex
+  };
+
   
   VkDeviceMemory memory = {};
   if(vkAllocateMemory(device, &allocateInfo ,NULL, &memory)!= VK_SUCCESS){
