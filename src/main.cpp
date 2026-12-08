@@ -230,7 +230,9 @@ int main() {
   vkUpdateDescriptorSets (device, 1, &writeDescriptorSet, 0, NULL);
  
   VkShaderModule shaderModule;
-  
+  VkPipelineLayout pipelineLayout;
+  VkPipeline pipeline;
+
   std::ifstream file("build/main.spv", std::ios::binary |  std::ios::ate);
   if (!file) return EXIT_FAILURE;
   
@@ -254,6 +256,32 @@ int main() {
    return EXIT_FAILURE;
   }
 
+  VkPipelineShaderStageCreateInfo shaderStageCreateInfo = {};
+  shaderStageCreateInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+  shaderStageCreateInfo.stage = VK_SHADER_STAGE_COMPUTE_BIT;
+  shaderStageCreateInfo.module = shaderModule;
+  shaderStageCreateInfo.pName = "main";
+  
+  VkPipelineLayoutCreateInfo pipelineLayoutCreateInfo = {};
+  pipelineLayoutCreateInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+  pipelineLayoutCreateInfo.setLayoutCount = 1;
+  pipelineLayoutCreateInfo.pSetLayouts = &descriptorSetLayout; 
+ 
+  if(vkCreatePipelineLayout(device, &pipelineLayoutCreateInfo, NULL, &pipelineLayout) != VK_SUCCESS){
+    printf("Pipeline Layout Creation Failed\n");
+    return EXIT_FAILURE;
+  }
+
+  VkComputePipelineCreateInfo pipelineCreateInfo = {};
+  pipelineCreateInfo.sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
+  pipelineCreateInfo.stage = shaderStageCreateInfo;
+  pipelineCreateInfo.layout = pipelineLayout;
+
+  if (vkCreateComputePipelines(device, VK_NULL_HANDLE, 1, &pipelineCreateInfo, NULL, &pipeline)!= VK_SUCCESS){
+    printf("Compute Pipeline Creation Failed\n");
+    return EXIT_FAILURE;
+  }
+  
   // command buffer
   VkCommandPool commandPool = VK_NULL_HANDLE;
   VkCommandBuffer commandBuffer;
@@ -292,6 +320,7 @@ int main() {
 
   }
 
+  
   return 0;
 }
 
