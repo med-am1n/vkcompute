@@ -229,60 +229,60 @@ int main() {
   
   vkUpdateDescriptorSets (device, 1, &writeDescriptorSet, 0, NULL);
 
+  //Pipeline
   VkPipeline pipeline;
   VkShaderModule shaderModule;
   VkPipelineLayout pipelineLayout;
-
-
-
-
-  std::ifstream file("build/main.spv", std::ios::binary |  std::ios::ate);
-  if (!file) return EXIT_FAILURE;
   
-  uint32_t fileLength = file.tellg();
-  file.seekg(0);
-  
- // printf("fileLenght :  %d \n", fileLength);
+  {
+    std::ifstream file("build/main.spv", std::ios::binary |  std::ios::ate);
+    if (!file) return EXIT_FAILURE;
+    
+    uint32_t fileLength = file.tellg();
+    file.seekg(0);
+    
+   // printf("fileLenght :  %d \n", fileLength);
 
-  std::vector<uint32_t> code(fileLength / sizeof(uint32_t));
+    std::vector<uint32_t> code(fileLength / sizeof(uint32_t));
 
-  file.read(reinterpret_cast<char*>(code.data()), fileLength); 
+    file.read(reinterpret_cast<char*>(code.data()), fileLength); 
 
-  VkShaderModuleCreateInfo shaderModuelCreateInfo {
-    .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
-    .codeSize = fileLength,
-    .pCode = code.data()
-  };
-  
-  if(vkCreateShaderModule(device, &shaderModuelCreateInfo, NULL, &shaderModule) != VK_SUCCESS){
-   printf("Sahder Module Creation Failed\n"); 
-   return EXIT_FAILURE;
-  }
+    VkShaderModuleCreateInfo shaderModuelCreateInfo {
+      .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
+      .codeSize = fileLength,
+      .pCode = code.data()
+    };
+    
+    if(vkCreateShaderModule(device, &shaderModuelCreateInfo, NULL, &shaderModule) != VK_SUCCESS){
+     printf("Sahder Module Creation Failed\n"); 
+     return EXIT_FAILURE;
+    }
 
-  VkPipelineShaderStageCreateInfo shaderStageCreateInfo = {};
-  shaderStageCreateInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-  shaderStageCreateInfo.stage = VK_SHADER_STAGE_COMPUTE_BIT;
-  shaderStageCreateInfo.module = shaderModule;
-  shaderStageCreateInfo.pName = "main";
-  
-  VkPipelineLayoutCreateInfo pipelineLayoutCreateInfo = {};
-  pipelineLayoutCreateInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-  pipelineLayoutCreateInfo.setLayoutCount = 1;
-  pipelineLayoutCreateInfo.pSetLayouts = &descriptorSetLayout; 
- 
-  if(vkCreatePipelineLayout(device, &pipelineLayoutCreateInfo, NULL, &pipelineLayout) != VK_SUCCESS){
-    printf("Pipeline Layout Creation Failed\n");
-    return EXIT_FAILURE;
-  }
+    VkPipelineShaderStageCreateInfo shaderStageCreateInfo = {};
+    shaderStageCreateInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    shaderStageCreateInfo.stage = VK_SHADER_STAGE_COMPUTE_BIT;
+    shaderStageCreateInfo.module = shaderModule;
+    shaderStageCreateInfo.pName = "main";
+    
+    VkPipelineLayoutCreateInfo pipelineLayoutCreateInfo = {};
+    pipelineLayoutCreateInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+    pipelineLayoutCreateInfo.setLayoutCount = 1;
+    pipelineLayoutCreateInfo.pSetLayouts = &descriptorSetLayout; 
+   
+    if(vkCreatePipelineLayout(device, &pipelineLayoutCreateInfo, NULL, &pipelineLayout) != VK_SUCCESS){
+      printf("Pipeline Layout Creation Failed\n");
+      return EXIT_FAILURE;
+    }
 
-  VkComputePipelineCreateInfo pipelineCreateInfo = {};
-  pipelineCreateInfo.sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
-  pipelineCreateInfo.stage = shaderStageCreateInfo;
-  pipelineCreateInfo.layout = pipelineLayout;
+    VkComputePipelineCreateInfo pipelineCreateInfo = {};
+    pipelineCreateInfo.sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
+    pipelineCreateInfo.stage = shaderStageCreateInfo;
+    pipelineCreateInfo.layout = pipelineLayout;
 
-  if (vkCreateComputePipelines(device, VK_NULL_HANDLE, 1, &pipelineCreateInfo, NULL, &pipeline)!= VK_SUCCESS){
-    printf("Compute Pipeline Creation Failed\n");
-    return EXIT_FAILURE;
+    if (vkCreateComputePipelines(device, VK_NULL_HANDLE, 1, &pipelineCreateInfo, NULL, &pipeline)!= VK_SUCCESS){
+      printf("Compute Pipeline Creation Failed\n");
+      return EXIT_FAILURE;
+    }
   }
   
   // command buffer
@@ -324,7 +324,21 @@ int main() {
 
   }
 
-  
+    vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipeline);
+    vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, pipelineLayout, 0, 1, &descriptorSet, 0, NULL);
+
+    /*
+    Calling vkCmdDispatch basically starts the compute pipeline, and executes the compute shader.
+    The number of workgroups is specified in the arguments.
+    */
+    const int WORKGROUP_SIZE = 32; 
+    vkCmdDispatch(commandBuffer, (uint32_t)ceil(WIDTH / float(WORKGROUP_SIZE)), (uint32_t)ceil(HEIGHT / float(WORKGROUP_SIZE)), 1);
+
+    if(vkEndCommandBuffer(commandBuffer) != VK_SUCCESS){
+      printf ("Error : vkEndCommandBuffer\n");
+      return EXIT_FAILURE;
+    }
+
   return 0;
 }
 
