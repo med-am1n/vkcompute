@@ -1,6 +1,6 @@
 # vkompute
 
-Vulkan setup for compute only stauff
+Vulkan setup for compute only stuff
 
 ![demo](./output.png)
 
