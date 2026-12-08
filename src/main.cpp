@@ -16,8 +16,8 @@
 #define VOLK_IMPLEMENTATION
 #include <Volk/volk.h>
 
-#define STB_IMAGE_IMPLEMENTATION
-#include<stb_image.h>
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include<stb_image_write.h>
 
 #define WIDTH 800
 #define HEIGHT 600
@@ -372,6 +372,34 @@ int main() {
       }
 
       vkDestroyFence(device, fence, NULL);
+    }
+
+    // Save image 
+    {
+        void* mappedMemory = NULL;
+        // Map the buffer memory, so that we can read from it on the CPU.
+        vkMapMemory(device, memory, 0, bufferSize, 0, &mappedMemory);
+        glm::vec4* pmappedMemory = (glm::vec4 *)mappedMemory;
+
+        // Get the color data from the buffer, and cast it to bytes.
+        std::vector<unsigned char> image;
+        image.reserve(WIDTH * HEIGHT * 4);
+        for (int i = 0; i < WIDTH*HEIGHT; i++) {
+            image.push_back((unsigned char)(255.0f * (pmappedMemory[i].x)));
+            image.push_back((unsigned char)(255.0f * (pmappedMemory[i].y)));
+            image.push_back((unsigned char)(255.0f * (pmappedMemory[i].z)));
+            image.push_back((unsigned char)(255.0f * (pmappedMemory[i].w)));
+        }
+        // Done reading, so unmap.
+        vkUnmapMemory(device, memory);
+
+        int success = stbi_write_png("output.png", WIDTH, HEIGHT, 4,  image.data(), WIDTH*4);
+
+        if(success){
+          printf("output.png saved successfully\n");
+        }else{
+          printf("Error Saving the image\n");
+        }
     }
 
   return 0;
