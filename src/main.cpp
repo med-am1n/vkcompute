@@ -19,8 +19,8 @@
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include<stb_image_write.h>
 
-#define WIDTH 800
-#define HEIGHT 600
+#define WIDTH 3200
+#define HEIGHT 2400
 
 int main() {
 
