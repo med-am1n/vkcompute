@@ -14,5 +14,11 @@ layout(std140, binding = 0) buffer buf
 
 void main()
 {
- imageData[WIDTH * gl_GlobalInvocationID.y + gl_GlobalInvocationID.x] = vec4(1.0, 0.0, 0.0, 1.0);
+    uvec2 p=gl_GlobalInvocationID.xy;
+    
+    if(p.x>=WIDTH || p.y>=HEIGHT) return;
+
+    float v=float(((p.x/100)+(p.y/100))%2);
+
+    imageData[WIDTH*p.y+p.x]=vec4(v,v,v,1.0);
 }
