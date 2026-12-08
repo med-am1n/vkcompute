@@ -338,6 +338,38 @@ int main() {
       printf ("Error : vkEndCommandBuffer\n");
       return EXIT_FAILURE;
     }
+    
+    // Run command buffer
+    {
+      VkSubmitInfo submitInfo = {
+        .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO,
+        .commandBufferCount = 1,
+        .pCommandBuffers = &commandBuffer, 
+      };
+      
+      VkFence fence;
+      VkFenceCreateInfo fenceCreateInfo = {
+        .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
+        .flags = 0
+      };
+      
+      if(vkCreateFence(device, &fenceCreateInfo, NULL, &fence) != VK_SUCCESS){
+        printf("Fence Creation Failed\n");
+        return EXIT_FAILURE;
+      }
+
+      if(vkQueueSubmit(computeQueue, 1, &submitInfo, fence)){
+          printf("Queue submisson Failed\n");
+          return EXIT_FAILURE;
+      }
+     
+      // We will not be sure that the command has finished executing, so we wait for the fence to be signaled.
+      if(vkWaitForFences(device, 1, &fence, VK_TRUE, 100000000000)){
+        printf("Eroor : vkWaitForFences\n");
+      }
+
+      vkDestroyFence(device, fence, NULL);
+    }
 
   return 0;
 }
