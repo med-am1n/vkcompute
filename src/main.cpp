@@ -228,10 +228,13 @@ int main() {
   };
   
   vkUpdateDescriptorSets (device, 1, &writeDescriptorSet, 0, NULL);
- 
+
+  VkPipeline pipeline;
   VkShaderModule shaderModule;
   VkPipelineLayout pipelineLayout;
-  VkPipeline pipeline;
+
+
+
 
   std::ifstream file("build/main.spv", std::ios::binary |  std::ios::ate);
   if (!file) return EXIT_FAILURE;
@@ -283,9 +286,9 @@ int main() {
   }
   
   // command buffer
-  VkCommandPool commandPool = VK_NULL_HANDLE;
   VkCommandBuffer commandBuffer;
-  
+  VkCommandPool commandPool = VK_NULL_HANDLE;
+
   {
 
     VkCommandPoolCreateInfo commandPoolCreatInfo {
@@ -313,7 +316,8 @@ int main() {
       VkCommandBufferBeginInfo beginInfo = {};
       beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
       beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT; // only submitted and used once in this app.
-     if(vkBeginCommandBuffer(commandBuffer, &beginInfo) != VK_SUCCESS){
+     
+      if(vkBeginCommandBuffer(commandBuffer, &beginInfo) != VK_SUCCESS){
         printf("Command cuffer Recording failed\n");
         return EXIT_FAILURE;
      }
