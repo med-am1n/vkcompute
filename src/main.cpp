@@ -16,6 +16,9 @@
 #define VOLK_IMPLEMENTATION
 #include <Volk/volk.h>
 
+#define STB_IMAGE_IMPLEMENTATION
+#include<stb_image.h>
+
 #define WIDTH 800
 #define HEIGHT 600
 
