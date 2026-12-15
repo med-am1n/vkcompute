@@ -1,6 +1,6 @@
 # vkompute
 
-Vulkan setup for compute only stuff
+GPGPU / Compute-only example in vulkan
 
 ![demo](./output.png)
 
