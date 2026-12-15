@@ -1,4 +1,4 @@
-# vkompute
+# vkcompute
 
 GPGPU / Compute-only example in vulkan
 
